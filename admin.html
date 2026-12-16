@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairy Hair Atelier | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#fff5fa;color:#633d55;font-family:Arial,sans-serif}
+main{max-width:950px;margin:25px auto}
+h1{color:#bd78a2}
+.card{background:white;padding:20px;border-radius:16px;margin:15px 0;box-shadow:0 3px 15px #e8cbdc}
+input,button,select{padding:12px;border:1px solid #e5c6d8;border-radius:9px;font-size:15px}
+input{width:100%;margin:8px 0}
+button{background:#c77da7;color:white;border:0;cursor:pointer;margin:5px}
+button:hover{background:#a95c89}
+.hidden{display:none}
+.order{border:1px solid #f0d8e5;padding:15px;border-radius:12px;margin:12px 0}
+small{color:#98768a}
+</style>
+</head>
+<body>
+<main>
+<h1>🧚 Fairy Hair Atelier</h1>
+<p>Owner's Admin Dashboard</p>
+
+<section id="login" class="card">
+<h2>Owner Login</h2>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Log in</button>
+<p id="loginMessage"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="card">
+<h2>Welcome, Owner! 💗</h2>
+<button onclick="loadOrders()">Refresh Orders</button>
+<button onclick="logout()">Log out</button>
+</div>
+<div class="card">
+<h2>Customer Orders</h2>
+<p id="message">Loading orders...</p>
+<div id="orders"></div>
+</div>
+</section>
+</main>
+
+<script>
+// YOUR SUPABASE CONNECTION
+const SUPABASE_URL = "https://vcytknathhilcnzbniyu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_W6dwuNlwtkDVGKXFp-FZ0A_zp0ZnrjF";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const statuses = [
+  "Pending",
+  "Confirmed",
+  "Preparing",
+  "Ready for Pickup",
+  "Completed",
+  "Cancelled"
+];
+
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("loginMessage");
+
+  msg.textContent = "Logging in...";
+
+  const {data, error} = await db.auth.signInWithPassword({
+    email, password
+  });
+
+  if(error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  const {data: admin, error: adminError} = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if(adminError || !admin) {
+    await db.auth.signOut();
+    msg.textContent = "You are not authorized as an admin.";
+    return;
+  }
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  loadOrders();
+}
+
+async function loadOrders() {
+  const message = document.getElementById("message");
+  const container = document.getElementById("orders");
+
+  message.textContent = "Loading orders...";
+  container.innerHTML = "";
+
+  const {data, error} = await db
+    .from("orders")
+    .select("*")
+    .order("created_at", {ascending:false});
+
+  if(error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  if(!data || data.length === 0) {
+    message.textContent = "No orders yet. 💗";
+    return;
+  }
+
+  message.textContent = data.length + " order(s) found.";
+
+  data.forEach(order => {
+    const item = document.createElement("div");
+    item.className = "order";
+
+    const details = document.createElement("div");
+    details.textContent =
+      "Order: " + order.tracking_code +
+      " | Customer: " + order.customer_name +
+      " | Contact: " + order.contact +
+      " | Details: " + order.order_details +
+      " | Total: ₱" + order.total_price +
+      " | Payment: " + order.payment_method;
+
+    const status = document.createElement("select");
+
+    statuses.forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      status.appendChild(option);
+    });
+
+    status.value = statuses.includes(order.status)
+      ? order.status : "Pending";
+
+    const save = document.createElement("button");
+    save.textContent = "Save Status";
+    save.onclick = () => updateStatus(order.id, status.value);
+
+    const date = document.createElement("small");
+    date.textContent = "Placed: " +
+      new Date(order.created_at).toLocaleString();
+
+    item.append(details, document.createElement("br"),
+      document.createTextNode("Status: "), status, save,
+      document.createElement("br"), date);
+
+    container.appendChild(item);
+  });
+}
+
+async function updateStatus(id, status) {
+  const {error} = await db
+    .from("orders")
+    .update({status:status})
+    .eq("id", id);
+
+  if(error) {
+    alert("Could not update: " + error.message);
+    return;
+  }
+
+  alert("Order status updated! 💗");
+  loadOrders();
+}
+
+async function logout() {
+  await db.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("login").classList.remove("hidden");
+  document.getElementById("password").value = "";
+}
+</script>
+</body>
+</html>
