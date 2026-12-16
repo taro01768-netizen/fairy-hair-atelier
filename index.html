@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fairy Hair Atelier ♡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff8fc;color:#87516e;font-family:Georgia,serif}
+header{background:#f8ddeb;text-align:center;padding:25px 12px}
+header h1{font-size:30px;margin:5px}
+header p{font-style:italic}
+nav{display:flex;justify-content:center;gap:18px;padding:16px;background:white;position:sticky;top:0}
+nav a{color:#a35d83;text-decoration:none;font-size:13px}
+.hero{padding:65px 18px;text-align:center;background:linear-gradient(135deg,#f8ddeb,#fff3fa,#edd9f7)}
+.hero h2{font-size:35px}
+.hero p{line-height:1.7}
+button{background:#d98eb5;color:white;border:0;border-radius:25px;padding:13px 24px;font-family:inherit;font-size:14px;cursor:pointer}
+section{padding:35px 18px;text-align:center}
+h2{font-size:25px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:650px;margin:auto}
+.product{background:white;padding:12px;border-radius:16px;box-shadow:0 3px 12px #ead3e0}
+.product .photo{height:125px;border-radius:12px;background:#f8e5ef;display:grid;place-items:center;font-size:48px}
+.product h3{font-size:16px}
+.price{color:#bd7099;font-weight:bold}
+form{max-width:430px;margin:auto;text-align:left;background:white;padding:20px;border-radius:18px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid #e8bfd4;border-radius:9px;background:#fffafd;font-family:inherit}
+label{font-size:14px}
+.tracker{max-width:430px;margin:auto;background:white;padding:20px;border-radius:18px}
+.note{font-size:12px;color:#aa8299}
+footer{background:#f8ddeb;text-align:center;padding:28px}
+a{color:#a35d83}
+</style>
+</head>
+<body>
+<header>
+<h1>🧚🏻‍♀️ Fairy Hair Atelier</h1>
+<p>Little accessories, magical moments ♡</p>
+</header>
+<nav>
+<a href="#home">Home</a><a href="#shop">Shop</a><a href="#order">Order</a><a href="#track">Track Order</a>
+</nav>
+<div class="hero" id="home">
+<p>WELCOME TO OUR LITTLE FAIRY WORLD</p>
+<h2>Find Your Fairy Look ♡</h2>
+<p>Handmade hair accessories, created with love<br>and a little sprinkle of magic.</p>
+<a href="#shop"><button>Explore Collection ✨</button></a>
+</div>
+<section id="shop">
+<h2>Our Magical Collection</h2><p>Find something lovely for your hair!</p>
+<div class="products">
+<div class="product"><div class="photo">🎀</div><h3>Ribbon Clip</h3><p class="price">Price coming soon</p></div>
+<div class="product"><div class="photo">🌸</div><h3>Flower Clip</h3><p class="price">Price coming soon</p></div>
+<div class="product"><div class="photo">🦋</div><h3>Fairy Clip</h3><p class="price">Price coming soon</p></div>
+<div class="product"><div class="photo">🤍</div><h3>Pearl Clip</h3><p class="price">Price coming soon</p></div>
+</div></section>
+<section id="order">
+<h2>Place Your Order 💌</h2><p>We're excited to make something magical for you!</p>
+<form id="orderForm">
+<label>Your Name</label><input type="text" placeholder="Enter your name" required>
+<label>Contact Number</label><input type="tel" placeholder="09XXXXXXXXX" required>
+<label>Choose a Product</label><select required><option value="">Select a hair clip</option><option>Ribbon Clip</option><option>Flower Clip</option><option>Fairy Clip</option><option>Pearl Clip</option></select>
+<label>Quantity</label><input type="number" min="1" value="1" required>
+<label>Payment Method</label><select required><option value="">Choose payment</option><option>GCash</option><option>In-person</option></select>
+<label>Additional Notes</label><textarea rows="3" placeholder="Your preferred colors or requests"></textarea>
+<button type="button" onclick="alert('Online ordering is not connected yet. Please wait for our launch!')">Submit Order ♡</button>
+<p class="note">Online ordering is not connected yet. Please wait for our launch!</p>
+</form></section>
+<section id="track"><h2>Track Your Order 🧚🏻‍♀️</h2><div class="tracker"><p>Have an order tracking code?</p><input type="text" placeholder="Enter your tracking code"><button type="button" onclick="alert('Order tracking will be activated when we connect Supabase.')">Track My Order</button><p class="note">Our tracking system is coming soon!</p></div></section>
+<footer><h3>Fairy Hair Atelier ♡</h3><p>Made with love and a little magic.</p><p>Thank you for supporting our small business!</p></footer>
+</body></html>
+"""
+path = "/mnt/data/index.html"
+with open(path, "w", encoding="utf-8") as f:
+    f.write(html)
+print(path)
+                                                                               
