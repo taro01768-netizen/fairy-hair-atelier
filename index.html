@@ -3,19 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff8fc">
 <title>Fairy Hair Atelier ♡</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff8fc;color:#87516e;font-family:Georgia,serif}
 header{background:#f8ddeb;text-align:center;padding:25px 12px}
 header h1{font-size:30px;margin:5px}
 header p{font-style:italic}
-nav{display:flex;justify-content:center;gap:18px;padding:16px;background:white;position:sticky;top:0}
+nav{display:flex;justify-content:center;gap:18px;padding:16px;background:white;position:sticky;top:0;z-index:5}
 nav a{color:#a35d83;text-decoration:none;font-size:13px}
 .hero{padding:65px 18px;text-align:center;background:linear-gradient(135deg,#f8ddeb,#fff3fa,#edd9f7)}
 .hero h2{font-size:35px}
 .hero p{line-height:1.7}
 button{background:#d98eb5;color:white;border:0;border-radius:25px;padding:13px 24px;font-family:inherit;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
 section{padding:35px 18px;text-align:center}
 h2{font-size:25px}
 .products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:650px;margin:auto}
@@ -28,6 +31,8 @@ input,select,textarea{width:100%;padding:12px;margin:8px 0 15px;border:1px solid
 label{font-size:14px}
 .tracker{max-width:430px;margin:auto;background:white;padding:20px;border-radius:18px}
 .note{font-size:12px;color:#aa8299}
+.message{display:none;margin:14px auto 0;max-width:430px;padding:13px;border-radius:12px;background:#f8e5ef;text-align:left;line-height:1.6;overflow-wrap:anywhere}
+.message.error{background:#fff0f0;color:#9b3d54}
 footer{background:#f8ddeb;text-align:center;padding:28px}
 a{color:#a35d83}
 </style>
@@ -44,34 +49,173 @@ a{color:#a35d83}
 <p>WELCOME TO OUR LITTLE FAIRY WORLD</p>
 <h2>Find Your Fairy Look ♡</h2>
 <p>Handmade hair accessories, created with love<br>and a little sprinkle of magic.</p>
-<a href="#shop"><button>Explore Collection ✨</button></a>
+<a href="#shop"><button type="button">Explore Collection ✨</button></a>
 </div>
+
 <section id="shop">
 <h2>Our Magical Collection</h2><p>Find something lovely for your hair!</p>
 <div class="products">
-<div class="product"><div class="photo">🎀</div><h3>Ribbon Clip</h3><p class="price">Price coming soon</p></div>
-<div class="product"><div class="photo">🌸</div><h3>Flower Clip</h3><p class="price">Price coming soon</p></div>
-<div class="product"><div class="photo">🦋</div><h3>Fairy Clip</h3><p class="price">Price coming soon</p></div>
-<div class="product"><div class="photo">🤍</div><h3>Pearl Clip</h3><p class="price">Price coming soon</p></div>
+<div class="product"><div class="photo">🎀</div><h3>Ribbon Clip</h3><p class="price">₱15 each</p></div>
+<div class="product"><div class="photo">🌸</div><h3>Flower Clip</h3><p class="price">₱15 each</p></div>
+<div class="product"><div class="photo">🦋</div><h3>Fairy Clip</h3><p class="price">₱15 each</p></div>
+<div class="product"><div class="photo">🤍</div><h3>Pearl Clip</h3><p class="price">₱15 each</p></div>
 </div></section>
+
 <section id="order">
 <h2>Place Your Order 💌</h2><p>We're excited to make something magical for you!</p>
 <form id="orderForm">
-<label>Your Name</label><input type="text" placeholder="Enter your name" required>
-<label>Contact Number</label><input type="tel" placeholder="09XXXXXXXXX" required>
-<label>Choose a Product</label><select required><option value="">Select a hair clip</option><option>Ribbon Clip</option><option>Flower Clip</option><option>Fairy Clip</option><option>Pearl Clip</option></select>
-<label>Quantity</label><input type="number" min="1" value="1" required>
-<label>Payment Method</label><select required><option value="">Choose payment</option><option>GCash</option><option>In-person</option></select>
-<label>Additional Notes</label><textarea rows="3" placeholder="Your preferred colors or requests"></textarea>
-<button type="button" onclick="alert('Online ordering is not connected yet. Please wait for our launch!')">Submit Order ♡</button>
-<p class="note">Online ordering is not connected yet. Please wait for our launch!</p>
-</form></section>
-<section id="track"><h2>Track Your Order 🧚🏻‍♀️</h2><div class="tracker"><p>Have an order tracking code?</p><input type="text" placeholder="Enter your tracking code"><button type="button" onclick="alert('Order tracking will be activated when we connect Supabase.')">Track My Order</button><p class="note">Our tracking system is coming soon!</p></div></section>
+<label for="customerName">Your Name</label>
+<input id="customerName" type="text" placeholder="Enter your name" required maxlength="100">
+<label for="contact">Contact Number</label>
+<input id="contact" type="tel" placeholder="09XXXXXXXXX" required maxlength="40">
+<label for="product">Choose a Product</label>
+<select id="product" required>
+<option value="">Select a hair clip</option>
+<option>Ribbon Clip</option><option>Flower Clip</option><option>Fairy Clip</option><option>Pearl Clip</option>
+</select>
+<label for="quantity">Quantity</label>
+<input id="quantity" type="number" min="1" max="100" value="1" required>
+<label for="payment">Payment Method</label>
+<select id="payment" required>
+<option value="">Choose payment</option><option>GCash</option><option>In-person</option>
+</select>
+<label for="notes">Additional Notes</label>
+<textarea id="notes" rows="3" maxlength="500" placeholder="Your preferred colors or requests"></textarea>
+<p id="total" class="price">Total: ₱15</p>
+<button id="submitOrder" type="submit">Submit Order ♡</button>
+<p class="note">Your order will be sent to Fairy Hair Atelier. Keep your tracking code after submitting.</p>
+</form>
+<div id="orderMessage" class="message" aria-live="polite"></div>
+</section>
+
+<section id="track">
+<h2>Track Your Order 🧚🏻‍♀️</h2>
+<div class="tracker">
+<p>Enter the tracking code you received after ordering.</p>
+<label for="trackingCode">Tracking Code</label>
+<input id="trackingCode" type="text" placeholder="Example: FHA-AB12CD34">
+<button id="trackButton" type="button">Track My Order</button>
+<div id="trackingMessage" class="message" aria-live="polite"></div>
+</div>
+</section>
 <footer><h3>Fairy Hair Atelier ♡</h3><p>Made with love and a little magic.</p><p>Thank you for supporting our small business!</p></footer>
-</body></html>
-"""
-path = "/mnt/data/index.html"
-with open(path, "w", encoding="utf-8") as f:
-    f.write(html)
-print(path)
-                                                                               
+
+<script>
+const SUPABASE_URL = "https://vcytknathhilcnzbniyu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_W6dwuNlwtkDVGKXFp-FZ0A_zp0ZnrjF";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const PRICE_EACH = 15;
+
+const quantityInput = document.getElementById("quantity");
+const totalLabel = document.getElementById("total");
+const orderMessage = document.getElementById("orderMessage");
+const trackingMessage = document.getElementById("trackingMessage");
+
+function showMessage(element, message, isError=false) {
+  element.style.display = "block";
+  element.classList.toggle("error", isError);
+  element.textContent = message;
+}
+
+function makeTrackingCode() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "FHA-";
+  for (let i = 0; i < 8; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+function updateTotal() {
+  const qty = Math.max(1, Number(quantityInput.value) || 1);
+  totalLabel.textContent = "Total: ₱" + (qty * PRICE_EACH).toFixed(2);
+}
+quantityInput.addEventListener("input", updateTotal);
+updateTotal();
+
+document.getElementById("orderForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.getElementById("submitOrder");
+  button.disabled = true;
+  button.textContent = "Sending your order...";
+
+  const customerName = document.getElementById("customerName").value.trim();
+  const contact = document.getElementById("contact").value.trim();
+  const product = document.getElementById("product").value;
+  const quantity = Number(quantityInput.value);
+  const paymentMethod = document.getElementById("payment").value;
+  const notes = document.getElementById("notes").value.trim();
+
+  if (!customerName || !contact || !product || !paymentMethod ||
+      !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
+    showMessage(orderMessage, "Please complete all required fields and enter a quantity from 1 to 100.", true);
+    button.disabled = false;
+    button.textContent = "Submit Order ♡";
+    return;
+  }
+
+  const trackingCode = makeTrackingCode();
+  const totalPrice = quantity * PRICE_EACH;
+  const orderDetails = product + " x " + quantity +
+    (notes ? " | Notes: " + notes : "");
+
+  const { error } = await db.from("orders").insert([{
+    tracking_code: trackingCode,
+    customer_name: customerName,
+    contact: contact,
+    order_details: orderDetails,
+    total_price: totalPrice,
+    payment_method: paymentMethod
+  }]);
+
+  if (error) {
+    console.error("Order submission failed:", error);
+    showMessage(orderMessage, "We couldn't submit your order. Please try again. Details: " + error.message, true);
+  } else {
+    showMessage(orderMessage,
+      "Your order has been submitted successfully! ♡ Your tracking code is " +
+      trackingCode + ". Please save this code to check your order status.");
+    document.getElementById("trackingCode").value = trackingCode;
+    document.getElementById("orderForm").reset();
+    quantityInput.value = 1;
+    updateTotal();
+  }
+
+  button.disabled = false;
+  button.textContent = "Submit Order ♡";
+});
+
+document.getElementById("trackButton").addEventListener("click", async () => {
+  const code = document.getElementById("trackingCode").value.trim().toUpperCase();
+  if (!code) {
+    showMessage(trackingMessage, "Please enter your tracking code.", true);
+    return;
+  }
+
+  const button = document.getElementById("trackButton");
+  button.disabled = true;
+  button.textContent = "Searching...";
+
+  const { data, error } = await db.rpc("track_public_order", {
+    lookup_tracking_code: code
+  });
+
+  if (error) {
+    console.error("Order tracking failed:", error);
+    showMessage(trackingMessage,
+      "Tracking isn't available yet. The shop owner needs to finish the secure tracking setup. Please contact the shop.", true);
+  } else if (!data || data.length === 0) {
+    showMessage(trackingMessage, "We couldn't find an order with that tracking code. Please check the code and try again.", true);
+  } else {
+    const order = Array.isArray(data) ? data[0] : data;
+    showMessage(trackingMessage,
+      "Order: " + order.tracking_code +
+      " | Details: " + order.order_details +
+      " | Total: ₱" + Number(order.total_price).toFixed(2) +
+      " | Status: " + order.status);
+  }
+
+  button.disabled = false;
+  button.textContent = "Track My Order";
+});
+</script>
+</body>
+</html>
